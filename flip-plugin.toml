@@ -1,0 +1,13 @@
+[plugin]
+id = "lavallee/paper-evidence"
+version = "0.1.0"
+summary = "Check exact scholarly identifiers and distinguish records from full-text custody."
+license = "MIT"
+requires_flip = ">=0.22"
+capabilities = ["definitions"]
+
+[exports]
+workflows = ["workflows/paper-capture.toml"]
+skills = ["skills/paper-evidence/SKILL.md"]
+examples = ["examples/identifier-check/"]
+docs = ["README.md", "docs/tool-decisions.md"]

@@ -1,0 +1,27 @@
+id = "paper-capture"
+version = "0.1"
+summary = "Resolve an exact paper identity, acquire available evidence, and read before citing."
+entry = "identify"
+
+[[phase]]
+id = "identify"
+guide = "Find an exact DOI or arXiv identifier; preserve a requested arXiv version. Title search produces candidates, not captured evidence."
+produces = ["paper-identifier"]
+next = "capture"
+
+[[phase]]
+id = "capture"
+guide = "Use the papers lane and inspect its matching identifier and capture status. Metadata-only is a registry record, not the paper."
+produces = ["identified-capture"]
+next = "read"
+
+[[phase]]
+id = "read"
+guide = "Inspect the actual PDF title, authors and version; derive text with an explicit extractor. Check each relevant assertion against the paper itself."
+produces = ["source-reading"]
+next = "judge"
+
+[[phase]]
+id = "judge"
+guide = "Grade what was actually read, preserve preprint and publisher-version distinctions, and record claims with their precise supporting locations. Close the session with remaining acquisition or verification work."
+produces = ["source-judgment", "claim-or-followup"]
