@@ -10,6 +10,7 @@ import re
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -106,17 +107,32 @@ class Client:
             time.sleep(max(0, 3 - (time.monotonic() - self.last_arxiv)))
             self.last_arxiv = time.monotonic()
         try:
-            with self.opener(Request(url, headers={"User-Agent": AGENT}), timeout=self.timeout) as r:
+            with self.opener(Request(url, headers={"User-Agent": AGENT, "Accept-Encoding": "identity"}), timeout=self.timeout) as r:
                 _provider_url(r.geturl())
+                encoding = r.headers.get("Content-Encoding", "identity").strip().lower()
+                if encoding not in ("", "identity"):
+                    raise CaptureError("provider returned an unsupported content encoding")
+                declared = r.headers.get("Content-Length")
+                if declared is not None:
+                    if not re.fullmatch(r"[0-9]+", declared.strip()):
+                        raise CaptureError("provider returned an invalid Content-Length")
+                    try:
+                        declared = int(declared)
+                    except ValueError as exc:
+                        raise CaptureError("provider returned an invalid Content-Length") from exc
+                    if declared > self.max_bytes:
+                        raise CaptureError("response exceeded the configured byte limit")
                 body = r.read(self.max_bytes + 1)
                 if len(body) > self.max_bytes:
                     raise CaptureError("response exceeded the configured byte limit")
+                if declared is not None and len(body) != declared:
+                    raise CaptureError("provider returned an incomplete response")
                 if not body:
                     raise CaptureError("provider returned an empty response")
                 return body, r.geturl(), r.headers.get_content_type()
         except HTTPError as e:
             raise CaptureError(f"provider returned HTTP {e.code}; no record substituted") from e
-        except (URLError, TimeoutError, OSError) as e:
+        except (URLError, TimeoutError, OSError, HTTPException) as e:
             raise CaptureError("provider request failed; no record substituted") from e
 
 

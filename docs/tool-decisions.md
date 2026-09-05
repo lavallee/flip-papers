@@ -27,3 +27,17 @@ The reusable boundary is the `paper_evidence` Python package and
 client exposing original response bodies can replace the HTTP transport
 without changing that boundary. Fixtures validate failure handling, not live
 provider availability or scientific correctness.
+
+## Full-text and transport check, 2026-09-05
+
+A directed live capture of arXiv 1706.03762v1 returned a PDF; text-layer
+extraction exposed the matching title, version and date on the first page.
+This checks that provider path and document identity, not the paper's findings
+or general publisher availability. DOI full text via Unpaywall still needs a
+real operator contact email for a live trial.
+
+Version 0.1.1 requests identity encoding and refuses truncated declared bodies,
+invalid lengths and unsupported encodings before returning capture bytes.
+It also translates incomplete HTTP reads into a capture failure. These checks
+prevent a plausible PDF prefix from disguising a partial transport; they are
+not a substitute for opening and inspecting a PDF.

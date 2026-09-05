@@ -145,6 +145,38 @@ class BoundaryTests(unittest.TestCase):
             with self.assertRaises(CaptureError):
                 Client(max_bytes=4, opener=Mock(return_value=response)).get("https://example.org")
 
+    def test_transport_refuses_truncation_encoding_and_invalid_lengths(self):
+        from email.message import Message
+        from http.client import IncompleteRead
+        from unittest.mock import Mock
+        from paper_evidence.core import Client
+        cases = [("Content-Length", "9", b"%PDF-", "incomplete"),
+                 ("Content-Length", "invalid", b"ok", "invalid"),
+                 ("Content-Length", "9" * 5000, b"ok", "invalid"),
+                 ("Content-Length", "999", b"ok", "byte limit"),
+                 ("Content-Encoding", "gzip", b"compressed", "encoding")]
+        for key, value, body, error in cases:
+            with self.subTest(value=value):
+                response = Mock()
+                response.headers = Message()
+                response.headers[key] = value
+                response.geturl.return_value = "https://example.org/paper"
+                response.read.return_value = body
+                response.__enter__ = Mock(return_value=response)
+                response.__exit__ = Mock(return_value=False)
+                with self.assertRaisesRegex(CaptureError, error):
+                    Client(max_bytes=20, opener=Mock(return_value=response)).get("https://example.org/paper")
+        response.headers = Message()
+        response.read.side_effect = IncompleteRead(b"partial", 100)
+        with self.assertRaisesRegex(CaptureError, "request failed"):
+            Client(opener=Mock(return_value=response)).get("https://example.org/paper")
+        response.read.side_effect = None
+        response.read.return_value = b"ok"
+        response.headers["Content-Length"] = "2"
+        opener = Mock(return_value=response)
+        self.assertEqual(Client(opener=opener).get("https://example.org/paper")[0], b"ok")
+        self.assertEqual(opener.call_args.args[0].get_header("Accept-encoding"), "identity")
+
     def test_unpaywall_bad_location_and_input_preflight(self):
         for location in [[], {"url_for_pdf": 5}, {"url_for_pdf": "http://example.org/a.pdf"}, ["invalid"]]:
             oa = json.dumps({"doi": "10.1234/example", "best_oa_location": location}).encode()

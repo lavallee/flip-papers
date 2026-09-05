@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "flip-papers"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exact-identifier paper evidence and a thin Flip adapter"
 readme = "README.md"
 requires-python = ">=3.12"

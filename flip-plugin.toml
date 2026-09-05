@@ -1,6 +1,6 @@
 [plugin]
 id = "lavallee/paper-evidence"
-version = "0.1.0"
+version = "0.1.1"
 summary = "Check exact scholarly identifiers and distinguish records from full-text custody."
 license = "MIT"
 requires_flip = ">=0.22"

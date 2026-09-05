@@ -17,6 +17,7 @@ paper-evidence arxiv:1706.03762v1 ./paper --require-full-text
 For DOI full text, supply a real Unpaywall contact email through
 `UNPAYWALL_EMAIL` or `--email`. `--full-text` permits a metadata-only result
 when no PDF location is available; `--require-full-text` refuses that result.
+Truncated declared HTTP bodies and unexpected content encodings are refused.
 Provider failures and HTML pretending to be a PDF are errors, not successful
 metadata fallbacks. Destinations must be empty. Limits default to 30 seconds
 per request and 50 MB per response. This is directed capture, not a batch
