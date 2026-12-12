@@ -5,11 +5,12 @@ Preserve the requested and resolved version, original API response bytes, and
 whether the capture contains full text or only metadata.
 
 `paper-evidence` is a standalone CLI and Python library. `flip-papers` is its
-thin Flip adapter. Both use Python's standard library; no research framework,
+thin [Flip](https://lavallee.github.io/flip/) ([`lavallee/flip`](https://github.com/lavallee/flip))
+adapter. Both use Python's standard library; no research framework,
 credentials, or database is required for metadata capture.
 
 ```sh
-pip install .
+uv tool install git+https://github.com/lavallee/flip-papers
 paper-evidence doi:10.1038/nphys1170 ./record
 paper-evidence arxiv:1706.03762v1 ./paper --require-full-text
 ```
@@ -25,7 +26,7 @@ harvester; pace separate invocations against each provider's policy.
 
 ## Flip integration
 
-Install Flip 0.22 or newer separately and configure an explicit lane:
+Install [Flip](https://lavallee.github.io/flip/) 0.22 or newer separately (`uv tool install flip-notebook`) and configure an explicit lane:
 
 ```toml
 [fetchers.paper]
